@@ -1,0 +1,9 @@
+import {Trash2,Flag,Users,Repeat,Package} from 'lucide-react';
+import {useStore,userOf,impact} from '../services/store';
+import {Card,Empty,H,Tag,Stat} from '../components/ui';
+
+export default function Admin(){const s=useStore(),m=impact(s.db),open=s.db.reports.filter(r=>r.status==='open');
+  return <div className="space-y-5"><H sub="Admin only">Admin Panel</H><div className="grid grid-cols-2 gap-3 md:grid-cols-4"><Stat icon={Users} label="Users" value={s.db.users.length}/><Stat icon={Package} label="Listings" value={s.db.items.length}/><Stat icon={Repeat} label="Exchanges" value={m.exchanges}/><Stat icon={Flag} label="Open reports" value={open.length}/></div>
+    <section><H>Reported items</H>{open.length?open.map(r=>{const it=s.db.items.find(i=>i.id===r.itemId);return <Card key={r.id} className="mb-2 flex flex-wrap items-center gap-2"><div className="flex-1"><b>{it?.title||'(removed)'}</b><div className="text-sm">“{r.reason}” — {userOf(s.db,r.by).name}</div></div><button className="btn-o" onClick={()=>s.resolveReport(r.id,false)}>Dismiss</button>{it&&<button className="btn-d bg-red-600" onClick={()=>{if(confirm('Remove this item?')){s.resolveReport(r.id,true);s.toast('Item removed')}}}>Remove item</button>}</Card>}):<Empty icon="✅" title="No open reports" text="All clear."/>}</section>
+    <section><H>All listings</H>{s.db.items.map(i=><div key={i.id} className="flex items-center justify-between border-b py-2 text-sm"><span>{i.title} <Tag c="bg-forest/10">{i.status}</Tag></span><button aria-label="Remove" className="text-red-600" onClick={()=>{if(confirm('Remove listing?')){s.deleteItem(i.id);s.toast('Removed')}}}><Trash2 size={16}/></button></div>)}</section>
+    <section><H>Users</H>{s.db.users.map(u=><div key={u.id} className="flex justify-between border-b py-2 text-sm"><span>{u.name} · {u.email}</span><span>{u.role} · {u.points} pts</span></div>)}</section></div>}

@@ -1,0 +1,11 @@
+import {Check} from 'lucide-react';
+import {useStore,userOf,ago} from '../services/store';
+import {Card,Empty,H,Tag,DemoTag} from '../components/ui';
+
+export default function MyRequests(){const s=useStore(),rs=s.db.requests,inc=rs.filter(r=>r.toId===s.me.id),out=rs.filter(r=>r.fromId===s.me.id);const t=r=>s.db.items.find(i=>i.id===r.itemId)?.title||'(removed)';
+  const col={pending:'bg-amber-100',accepted:'bg-lime/50',rejected:'bg-red-100',completed:'bg-forest text-white'};
+  return <div className="space-y-6"><section><H sub="People who want your items">Incoming requests</H>{inc.length?inc.map(r=><Card key={r.id} className="mb-2 flex flex-wrap items-center gap-2"><div className="flex-1"><b>{t(r)}</b><div className="text-sm">from {userOf(s.db,r.fromId).name} · {ago(r.createdAt)} <Tag c={col[r.status]}>{r.status}</Tag> <DemoTag x={r}/></div></div>
+    {r.status==='pending'&&<><button className="btn-d" onClick={()=>{s.decide(r.id,true);s.toast('Accepted. Other requests were declined.')}}><Check size={16}/>Accept</button><button className="btn-o" onClick={()=>{if(confirm('Decline this request?'))s.decide(r.id,false)}}>Reject</button></>}
+    {r.status==='accepted'&&<button className="btn-p" onClick={()=>{if(confirm('Confirm the item has been handed over?')){s.complete(r.id);s.toast('Handover complete! Points awarded 🌱')}}}>Mark as handed over</button>}</Card>):<Empty icon="📭" title="No incoming requests" text="Requests for your items will show up here."/>}</section>
+    <section><H>My requests</H>{out.length?out.map(r=><Card key={r.id} className="mb-2"><b>{t(r)}</b> <Tag c={col[r.status]}>{r.status}</Tag><div className="text-sm">owner: {userOf(s.db,r.toId).name} · {ago(r.createdAt)}</div></Card>):<Empty icon="🛒" title="No requests yet" text="Find something useful." to="/marketplace" cta="Browse"/>}</section>
+    <section><H>Transaction history</H>{[...inc,...out].filter(r=>r.status==='completed').length?[...inc,...out].filter(r=>r.status==='completed').map(r=><p key={r.id} className="border-b py-1 text-sm">✅ {t(r)} — {userOf(s.db,r.toId).name} ➜ {userOf(s.db,r.fromId).name} ({ago(r.completedAt)})</p>):<p className="text-sm text-forest/80">Completed handovers appear here.</p>}</section></div>}
